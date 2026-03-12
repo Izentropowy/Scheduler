@@ -1,3 +1,5 @@
+from config import num_days
+
 # Zamknięcia oddziału
 closed_days = [4, 5, 6]
 no_night_days = [3]
@@ -13,4 +15,6 @@ requests = {
                "vacation": list(range(14, 20))},
     "Kasia 2":{"days_off": [24, 25, 26]},
     "Aga":    {"days_off": [27]},
+    "Magda": {"vacation": [d for d in range(1, num_days + 1) if d != 3],
+           "preferred_shift": {3: "D"}}
 }

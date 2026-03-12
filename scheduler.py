@@ -1,6 +1,7 @@
 from config import *
 from datetime import date
 from requests_data import *
+import random
 
 def init_schedule():
     # grafik: {person: {day: "W"}}
@@ -35,6 +36,16 @@ def can_assign(person, day, shift, state, schedule):
     
     if shift == "D" and day > 1:
         if schedule[person][day - 1] == "N":
+            return False
+        
+    if shift == "N":
+        consecutive = 0
+        for d in range(day - 1, max(0, day - 3), -1):
+            if schedule[person][d] == "N":
+                consecutive += 1
+            else:
+                break
+        if consecutive >= 2:
             return False
 
     person_constraints = constraints.get(person, {})
@@ -98,9 +109,11 @@ def build_schedule(schedule, state):
                 staff,
                 key=lambda p: (
                     0 if p in preferred else 1,
-                    sum(state[p]["hours_per_week"].values())
+                    state[p]["total_nights"] if shift == "N" else 0,
+                    sum(state[p]["hours_per_week"].values()),
+                    random.random()  # losowy tiebreaker
                 )
-            )
+)
             
             assigned = 0
             for person in candidates:
