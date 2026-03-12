@@ -13,12 +13,17 @@ def init_schedule():
 def get_week_number(day):
     return date(year, month, day).isocalendar()[1]
 
-def can_assign(person, day, shift, state):
+def can_assign(person, day, shift, state, schedule):
     week = get_week_number(day)
     hours_this_week = state[person]["hours_per_week"].get(week, 0)
     
     if hours_this_week + 12 > 48:
         return False
+    
+    if shift == "D" and day > 1:
+        if schedule[person][day - 1] == "N":
+            return False
+    
     return True
 
 def assign(person, day, shift, schedule, state):
@@ -47,6 +52,6 @@ def build_schedule(schedule, state):
             for person in candidates:
                 if assigned == slots:
                     break
-                if can_assign(person, day, shift, state):
+                if can_assign(person, day, shift, state, schedule):
                     assign(person, day, shift, schedule, state)
                     assigned += 1
