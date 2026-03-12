@@ -22,6 +22,9 @@ def can_assign(person, day, shift, state, schedule):
     if hours_this_week + 12 > 48:
         return False
     
+    if schedule[person][day] != "W":
+        return False
+    
     if shift == "D" and day > 1:
         if schedule[person][day - 1] == "N":
             return False
@@ -62,6 +65,7 @@ def build_schedule(schedule, state):
     for day in range(1, num_days + 1):
         weekday = calendar.weekday(year, month, day)
         required = required_staff[weekday]
+
         
         for shift in ("D", "N"):
             slots = required[shift]
