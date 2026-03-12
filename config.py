@@ -1,0 +1,35 @@
+import calendar
+from openpyxl.styles import PatternFill, Alignment, Font, Border, Side
+
+staff = [
+    "Kasia 1", "Kasia 2", "Aga", "Iwona", "Maria",
+    "Magda", "Asia", "Ewa", "Lucyna"
+]
+
+# 0=Pn, 1=Wt, 2=Sr, 3=Cz, 4=Pt, 5=Sb, 6=Nd
+required_staff = {
+    0: {"D": 2, "N": 2},
+    1: {"D": 2, "N": 2},
+    2: {"D": 2, "N": 2},
+    3: {"D": 2, "N": 2},
+    4: {"D": 2, "N": 1},
+    5: {"D": 1, "N": 1},
+    6: {"D": 1, "N": 1},
+}
+
+year = 2026
+month = 3
+num_days = calendar.monthrange(year, month)[1]
+weekday_names = ["Pn", "Wt", "Śr", "Cz", "Pt", "Sb", "Nd"]
+summary_col = num_days + 2
+
+thin = Side(style="thin", color="AAAAAA")
+border = Border(left=thin, right=thin, top=thin, bottom=thin)
+center = Alignment(horizontal="center", vertical="center")
+left_center = Alignment(horizontal="left", vertical="center")
+header_font = Font(name="Arial", bold=True, size=8)
+cell_font = Font(name="Arial", size=8)
+
+weekend_fill = PatternFill(start_color="F4B084", end_color="F4B084", fill_type="solid")
+header_fill = PatternFill(start_color="BDD7EE", end_color="BDD7EE", fill_type="solid")
+name_fill = PatternFill(start_color="D9E1F2", end_color="D9E1F2", fill_type="solid")
