@@ -1,22 +1,6 @@
 import calendar
 from openpyxl.styles import PatternFill, Alignment, Font, Border, Side
 
-staff = [
-    "Kasia 1", "Kasia 2", "Aga", "Iwona", "Maria",
-    "Magda", "Asia", "Ewa", "Lucyna"
-]
-
-# 0=Pn, 1=Wt, 2=Sr, 3=Cz, 4=Pt, 5=Sb, 6=Nd
-required_staff = {
-    0: {"D": 2, "N": 2},
-    1: {"D": 2, "N": 2},
-    2: {"D": 2, "N": 2},
-    3: {"D": 2, "N": 2},
-    4: {"D": 2, "N": 1},
-    5: {"D": 1, "N": 1},
-    6: {"D": 1, "N": 1},
-}
-
 year = 2026
 month = 3
 num_days = calendar.monthrange(year, month)[1]
@@ -35,3 +19,24 @@ header_fill = PatternFill(start_color="BDD7EE", end_color="BDD7EE", fill_type="s
 name_fill = PatternFill(start_color="D9E1F2", end_color="D9E1F2", fill_type="solid")
 d_fill = PatternFill(start_color="C6EFCE", end_color="C6EFCE", fill_type="solid")
 n_fill = PatternFill(start_color="BDD7EE", end_color="BDD7EE", fill_type="solid")
+
+staff = [
+    "Kasia 1", "Kasia 2", "Aga", "Iwona", "Maria",
+    "Magda", "Asia", "Ewa", "Lucyna"
+]
+
+# 0=Pn, 1=Wt, 2=Sr, 3=Cz, 4=Pt, 5=Sb, 6=Nd
+required_staff = {
+    0: {"D": 2, "N": 2},
+    1: {"D": 2, "N": 2},
+    2: {"D": 2, "N": 2},
+    3: {"D": 2, "N": 2},
+    4: {"D": 2, "N": 1},
+    5: {"D": 1, "N": 1},
+    6: {"D": 1, "N": 1},
+}
+
+constraints = {
+    "Maria": {"no_shifts": ["N"], "no_weekdays": [3, 5, 6]}  # 3=Cz, 5=Sb, 6=Nd
+}
+

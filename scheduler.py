@@ -1,5 +1,6 @@
 from config import *
 from datetime import date
+from requests_data import *
 
 def init_schedule():
     # grafik: {person: {day: "W"}}
@@ -16,13 +17,35 @@ def get_week_number(day):
 def can_assign(person, day, shift, state, schedule):
     week = get_week_number(day)
     hours_this_week = state[person]["hours_per_week"].get(week, 0)
-    
+    weekday = calendar.weekday(year, month, day)  # raz na górze
+
     if hours_this_week + 12 > 48:
         return False
     
     if shift == "D" and day > 1:
         if schedule[person][day - 1] == "N":
             return False
+
+    person_constraints = constraints.get(person, {})
+    if shift in person_constraints.get("no_shifts", []):
+        return False
+    if weekday in person_constraints.get("no_weekdays", []):
+        return False
+
+    person_requests = requests.get(person, {})
+    if day in person_requests.get("days_off", []):
+        return False
+    if day in person_requests.get("vacation", []):
+        return False
+
+    no_shift_on_weekday = person_requests.get("no_shift_on_weekday", {})
+    if shift in no_shift_on_weekday.get(weekday, []):
+        return False
+
+    if day in closed_days:
+        return False
+    if shift == "N" and day in no_night_days:
+        return False
     
     return True
 
