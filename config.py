@@ -23,13 +23,15 @@ num_days = calendar.monthrange(year, month)[1]
 weekday_names = ["Pn", "Wt", "Śr", "Cz", "Pt", "Sb", "Nd"]
 summary_col = num_days + 2
 
-thin = Side(style="thin", color="AAAAAA")
+thin = Side(style="thin", color="888888")
 border = Border(left=thin, right=thin, top=thin, bottom=thin)
 center = Alignment(horizontal="center", vertical="center")
 left_center = Alignment(horizontal="left", vertical="center")
-header_font = Font(name="Arial", bold=True, size=8)
-cell_font = Font(name="Arial", size=8)
+header_font = Font(name="Arial", bold=True, size=9)
+cell_font = Font(name="Arial", size=9)
 
 weekend_fill = PatternFill(start_color="F4B084", end_color="F4B084", fill_type="solid")
 header_fill = PatternFill(start_color="BDD7EE", end_color="BDD7EE", fill_type="solid")
 name_fill = PatternFill(start_color="D9E1F2", end_color="D9E1F2", fill_type="solid")
+d_fill = PatternFill(start_color="C6EFCE", end_color="C6EFCE", fill_type="solid")
+n_fill = PatternFill(start_color="BDD7EE", end_color="BDD7EE", fill_type="solid")

@@ -64,13 +64,13 @@ def build_daily_totals(ws):
             c.border = border
 
 def set_dimensions(ws):
-    ws.column_dimensions["A"].width = 10
+    ws.column_dimensions["A"].width = 12
     for col in range(2, num_days + 2):
         col_letter = ws.cell(row=1, column=col).column_letter
-        ws.column_dimensions[col_letter].width = 3.2
+        ws.column_dimensions[col_letter].width = 4.2
 
-    for r in range(1, len(staff) + 3):
-        ws.row_dimensions[r].height = 14
+    for r in range(1, len(staff) + 5):
+        ws.row_dimensions[r].height = 18
 
     ws.freeze_panes = "B1"
 
@@ -85,5 +85,14 @@ def fill_schedule(ws, schedule):
         for day in range(1, num_days + 1):
             c = ws.cell(row=r, column=day + 1)
             c.value = schedule[person][day]
-            if schedule[person][day] in ("D", "N"):
-                c.font = Font(name="Arial", size=8, bold=True)
+            c.font = Font(name="Arial", size=8, bold=True)
+            c.alignment = center
+            c.border = border
+            if schedule[person][day] == "D":
+                c.fill = d_fill
+                c.font = Font(name="Arial", size=9, bold=True, color="375623")
+            elif schedule[person][day] == "N":
+                c.fill = n_fill
+                c.font = Font(name="Arial", size=9, bold=True, color="1F4E79")
+            else:
+                c.font = Font(name="Arial", size=9, bold=True)
