@@ -25,6 +25,14 @@ def can_assign(person, day, shift, state, schedule):
     if schedule[person][day] != "W":
         return False
     
+    if schedule[person][day] != "W":
+        return False
+    
+    already_assigned = sum(1 for p in staff if schedule[p][day] == shift)
+    required = required_staff[weekday]
+    if already_assigned >= required[shift]:
+        return False
+    
     if shift == "D" and day > 1:
         if schedule[person][day - 1] == "N":
             return False
@@ -61,6 +69,21 @@ def assign(person, day, shift, schedule, state):
     if shift == "N":
         state[person]["total_nights"] += 1
 
+def get_preferred_persons(day, shift):
+    preferred = []
+    for person, reqs in requests.items():
+        if reqs.get("preferred_shift", {}).get(day) == shift:
+            preferred.append(person)
+    return preferred
+
+def pre_assign_preferred(schedule, state):
+    for day in range(1, num_days + 1):
+        for shift in ("D", "N"):
+            for person, reqs in requests.items():
+                if reqs.get("preferred_shift", {}).get(day) == shift:
+                    if can_assign(person, day, shift, state, schedule):
+                        assign(person, day, shift, schedule, state)
+
 def build_schedule(schedule, state):
     for day in range(1, num_days + 1):
         weekday = calendar.weekday(year, month, day)
@@ -70,9 +93,13 @@ def build_schedule(schedule, state):
         for shift in ("D", "N"):
             slots = required[shift]
             
+            preferred = get_preferred_persons(day, shift)
             candidates = sorted(
                 staff,
-                key=lambda p: sum(state[p]["hours_per_week"].values())
+                key=lambda p: (
+                    0 if p in preferred else 1,
+                    sum(state[p]["hours_per_week"].values())
+                )
             )
             
             assigned = 0

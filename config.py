@@ -2,7 +2,7 @@ import calendar
 from openpyxl.styles import PatternFill, Alignment, Font, Border, Side
 
 year = 2026
-month = 3
+month = 4
 num_days = calendar.monthrange(year, month)[1]
 weekday_names = ["Pn", "Wt", "Śr", "Cz", "Pt", "Sb", "Nd"]
 summary_col = num_days + 2
