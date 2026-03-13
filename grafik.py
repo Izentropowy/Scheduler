@@ -1,109 +1,101 @@
+from calendar import weekday
+
 from config import *
 
+def set_dimensions(ws):
+    ws.column_dimensions["A"].width = 12
+    for col in range(FIRST_DAY_COL, num_days + FIRST_DAY_COL):
+        col_letter = ws.cell(row=HEADER_ROW, column=col).column_letter
+        ws.column_dimensions[col_letter].width = 5.5
+
+    for r in range(TITLE_ROW, len(staff) + DATA_START_ROW + 1):
+        ws.row_dimensions[r].height = 18
+
+    ws.row_dimensions[TITLE_ROW].height = 24
+    ws.freeze_panes = "B2"
+
+def style_cell(c, font=None, fill=None, alignment=None, border_style=border):
+    if font:
+        c.font = font
+    if fill:
+        c.fill = fill
+    if alignment:
+        c.alignment = alignment
+    if border_style:
+        c.border = border_style
+
+def build_title(ws):
+    c = ws.cell(row=TITLE_ROW, column=1, value=f"GRAFIK PRACY — {month_name}")
+    c.font = Font(name="Arial", size=12, bold=True)
+    c.alignment = left_center
+    ws.row_dimensions[TITLE_ROW].height = 24
+    ws.merge_cells(start_row=TITLE_ROW, start_column=1, end_row=TITLE_ROW, end_column=summary_col - 1)
+
 def build_header(ws):
-    ws.cell(row=1, column=1, value="Pracownik").font = header_font
-    ws.cell(row=1, column=1).fill = name_fill
-    ws.cell(row=1, column=1).alignment = left_center
-    ws.cell(row=2, column=1).fill = name_fill
+    c = ws.cell(row=HEADER_ROW, column=1, value="Pracownik")
+    style_cell(c, font=header_font, fill=name_fill, alignment=left_center)
+    ws.cell(row=DAYS_ROW, column=1).fill = name_fill
 
     for col in range(1, num_days + 1):
         weekday = calendar.weekday(year, month, col)
-        is_weekend = weekday >= 5
+        fill = weekend_fill if weekday >= 5 else header_fill
 
-        c1 = ws.cell(row=1, column=col + 1, value=col)
-        c2 = ws.cell(row=2, column=col + 1, value=weekday_names[weekday])
-
+        c1 = ws.cell(row=HEADER_ROW, column=col + FIRST_DAY_COL - 1, value=col)
+        c2 = ws.cell(row=DAYS_ROW, column=col + FIRST_DAY_COL - 1, value=weekday_names[weekday])
         for c in (c1, c2):
-            c.font = header_font
-            c.alignment = center
-            c.border = border
-            c.fill = weekend_fill if is_weekend else header_fill
+            style_cell(c, font=header_font, fill=fill, alignment=center)
 
 def build_summary_headers(ws):
     headers = ["Suma", "Dniówki (D)", "Nocki (N)"]
     for i, header in enumerate(headers):
-        c = ws.cell(row=1, column=summary_col + i, value=header)
-        c.font = header_font
-        c.alignment = center
-        c.border = border
-        c.fill = summary_fill
-    for i in range(3):
-        c = ws.cell(row=2, column=summary_col + i)
-        c.fill = header_fill
-        c.border = border
-    for i in range(3):
-        ws.merge_cells(start_row=1, start_column=summary_col + i, end_row=2, end_column=summary_col + i)
+        c = ws.cell(row=HEADER_ROW, column=summary_col + i, value=header)
+        style_cell(c, font=header_font, fill=summary_fill, alignment=center)
+        ws.cell(row=DAYS_ROW, column=summary_col + i).border = border
+        ws.merge_cells(start_row=HEADER_ROW, start_column=summary_col + i, end_row=DAYS_ROW, end_column=summary_col + i)
 
 def build_summary_rows(ws):
-    last_col = ws.cell(row=1, column=num_days + 1).column_letter
-    for r in range(3, len(staff) + 3):
+    last_col = ws.cell(row=DAYS_ROW, column=num_days + 1).column_letter
+    fills = [total_fill, summary_d_fill, summary_n_fill]
+    for r, person in enumerate(staff, start=DATA_START_ROW):
         data_range = f"B{r}:{last_col}{r}"
         ws.cell(row=r, column=summary_col).value = f'=COUNTIF({data_range},"D")*12+COUNTIF({data_range},"N")*12'
         ws.cell(row=r, column=summary_col + 1).value = f'=COUNTIF({data_range},"D")'
         ws.cell(row=r, column=summary_col + 2).value = f'=COUNTIF({data_range},"N")'
-        for i in range(3):
+        for i, fill in enumerate(fills):
             c = ws.cell(row=r, column=summary_col + i)
-            c.font = cell_font
-            c.alignment = center
-            c.border = border
-            if i == 1:
-                c.fill = summary_d_fill
-            elif i == 2:
-                c.fill = summary_n_fill
-            else:
-                c.fill = total_fill
+            style_cell(c, font=cell_font, fill=fill, alignment=center)
 
 def build_daily_totals(ws):
-    summary_row = len(staff) + 3
+    summary_row = len(staff) + DATA_START_ROW
     c = ws.cell(row=summary_row, column=1, value="Na zmianie")
-    c.font = header_font
-    c.fill = name_fill
-    c.alignment = left_center
-    c.border = border
+    style_cell(c, font=header_font, fill=name_fill, alignment=left_center)
 
     for col in range(1, num_days + 1):
-        col_letter = ws.cell(row=1, column=col + 1).column_letter
-        data_range = f"{col_letter}3:{col_letter}{len(staff) + 2}"
-        c = ws.cell(row=summary_row, column=col + 1)
+        col_letter = ws.cell(row=HEADER_ROW, column=col + FIRST_DAY_COL - 1).column_letter
+        data_range = f"{col_letter}{DATA_START_ROW}:{col_letter}{len(staff) + DATA_START_ROW - 1}"
+        c = ws.cell(row=summary_row, column=col + FIRST_DAY_COL - 1)
         c.value = f'="D:"&COUNTIF({data_range},"D")&" N:"&COUNTIF({data_range},"N")'
-        c.alignment = center
-        c.border = border
-        c.fill = total_fill
-        c.font = Font(name="Arial", size=7, bold=False)
+        style_cell(c, font=total_font, fill=total_fill, alignment=center)
 
-def set_dimensions(ws):
-    ws.column_dimensions["A"].width = 12
-    for col in range(2, num_days + 2):
-        col_letter = ws.cell(row=1, column=col).column_letter
-        ws.column_dimensions[col_letter].width = 5.5
+def fill_names(ws):
+    for r, person in enumerate(staff, start=DATA_START_ROW):
+        c = ws.cell(row=r, column=1, value=person)
+        style_cell(c, font=name_font, fill=name_fill, alignment=left_center)
 
-    for r in range(1, len(staff) + 5):
-        ws.row_dimensions[r].height = 18
-
-    ws.freeze_panes = "B1"
-
-def fill_schedule(ws, schedule):
-    for r, person in enumerate(staff, start=3):
-        name_cell = ws.cell(row=r, column=1, value=person)
-        name_cell.font = Font(name="Arial", size=8, bold=True)
-        name_cell.fill = name_fill
-        name_cell.alignment = left_center
-        name_cell.border = border
-        
+def fill_cells(ws, schedule):
+    for r, person in enumerate(staff, start=DATA_START_ROW):
         for day in range(1, num_days + 1):
             c = ws.cell(row=r, column=day + 1)
             c.value = schedule[person][day]
-            c.font = Font(name="Arial", size=8, bold=True)
-            c.alignment = center
-            c.border = border
+            style_cell(c, alignment=center)
             if schedule[person][day] == "D":
                 c.fill = d_fill
-                c.font = Font(name="Arial", size=9, bold=True, color="375623")
+                c.font = d_font
             elif schedule[person][day] == "N":
                 c.fill = n_fill
-                c.font = Font(name="Arial", size=9, bold=True, color="1F4E79")
+                c.font = n_font
             elif schedule[person][day] == "U":
                 c.fill = u_fill
-                c.font = Font(name="Arial", size=9, bold=True, color="843C0C")
+                c.font = u_font
             else:
-                c.font = Font(name="Arial", size=9, bold=True, color="AAAAAA")
+                c.font = w_font
