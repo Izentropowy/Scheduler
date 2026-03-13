@@ -101,33 +101,31 @@ def get_preferred_persons(day, shift):
 def pre_assign_preferred(schedule, state):
     for day in range(1, num_days + 1):
         for shift in ("D", "N"):
-            for person, reqs in requests.items():
-                if reqs.get("preferred_shift", {}).get(day) == shift:
-                    if can_assign(person, day, shift, state, schedule):
-                        assign(person, day, shift, schedule, state)
+            for person in get_preferred_persons(day, shift):
+                if can_assign(person, day, shift, state, schedule):
+                    assign(person, day, shift, schedule, state)
+
+def get_candidates(day, shift, state):
+    preferred = get_preferred_persons(day, shift)
+    return sorted(
+        staff,
+        key=lambda p: (
+            0 if p in preferred else 1,
+            state[p]["total_nights"] * 2 if shift == "N" else 0,
+            sum(state[p]["hours_per_week"].values()),
+            random.random()
+        )
+    )
 
 def build_schedule(schedule, state):
     for day in range(1, num_days + 1):
         weekday = calendar.weekday(year, month, day)
         required = required_staff[weekday]
 
-        
         for shift in ("D", "N"):
             slots = required[shift]
-            
-            preferred = get_preferred_persons(day, shift)
-            candidates = sorted(
-                staff,
-                key=lambda p: (
-                    0 if p in preferred else 1,
-                    state[p]["total_nights"] * 2 if shift == "N" else 0,
-                    sum(state[p]["hours_per_week"].values()),
-                    random.random()
-                )
-            )
-            
             assigned = 0
-            for person in candidates:
+            for person in get_candidates(day, shift, state):
                 if assigned == slots:
                     break
                 if can_assign(person, day, shift, state, schedule):
