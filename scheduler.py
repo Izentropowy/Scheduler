@@ -4,10 +4,12 @@ from requests_data import *
 import random
 
 def init_schedule():
-    # grafik: {person: {day: "W"}}
     schedule = {person: {day: "W" for day in range(1, num_days + 1)} for person in staff}
     
-    # stan pracownika: ile godzin i nocek w danym tygodniu/miesiącu
+    for person, reqs in requests.items():
+        for day in reqs.get("vacation", []):
+            schedule[person][day] = "U"
+    
     state = {person: {"hours_per_week": {}, "total_nights": 0} for person in staff}
     
     return schedule, state

@@ -20,17 +20,19 @@ def build_header(ws):
             c.fill = weekend_fill if is_weekend else header_fill
 
 def build_summary_headers(ws):
-    headers = ["Suma h", "D", "N"]
+    headers = ["Suma", "Dniówki (D)", "Nocki (N)"]
     for i, header in enumerate(headers):
         c = ws.cell(row=1, column=summary_col + i, value=header)
         c.font = header_font
         c.alignment = center
         c.border = border
-        c.fill = header_fill
+        c.fill = summary_fill
     for i in range(3):
         c = ws.cell(row=2, column=summary_col + i)
         c.fill = header_fill
         c.border = border
+    for i in range(3):
+        ws.merge_cells(start_row=1, start_column=summary_col + i, end_row=2, end_column=summary_col + i)
 
 def build_summary_rows(ws):
     last_col = ws.cell(row=1, column=num_days + 1).column_letter
@@ -44,30 +46,36 @@ def build_summary_rows(ws):
             c.font = cell_font
             c.alignment = center
             c.border = border
+            if i == 1:
+                c.fill = summary_d_fill
+            elif i == 2:
+                c.fill = summary_n_fill
+            else:
+                c.fill = total_fill
 
 def build_daily_totals(ws):
     summary_row = len(staff) + 3
-    for row_offset, label in enumerate(["osoby na D", "osoby na N"]):
-        c = ws.cell(row=summary_row + row_offset, column=1, value=label)
-        c.font = header_font
-        c.fill = name_fill
-        c.alignment = left_center
-        c.border = border
+    c = ws.cell(row=summary_row, column=1, value="Na zmianie")
+    c.font = header_font
+    c.fill = name_fill
+    c.alignment = left_center
+    c.border = border
+
     for col in range(1, num_days + 1):
         col_letter = ws.cell(row=1, column=col + 1).column_letter
         data_range = f"{col_letter}3:{col_letter}{len(staff) + 2}"
-        for row_offset, symbol in enumerate(["D", "N"]):
-            c = ws.cell(row=summary_row + row_offset, column=col + 1)
-            c.value = f'=COUNTIF({data_range},"{symbol}")'
-            c.font = cell_font
-            c.alignment = center
-            c.border = border
+        c = ws.cell(row=summary_row, column=col + 1)
+        c.value = f'="D:"&COUNTIF({data_range},"D")&" N:"&COUNTIF({data_range},"N")'
+        c.alignment = center
+        c.border = border
+        c.fill = total_fill
+        c.font = Font(name="Arial", size=7, bold=False)
 
 def set_dimensions(ws):
     ws.column_dimensions["A"].width = 12
     for col in range(2, num_days + 2):
         col_letter = ws.cell(row=1, column=col).column_letter
-        ws.column_dimensions[col_letter].width = 4.2
+        ws.column_dimensions[col_letter].width = 5.5
 
     for r in range(1, len(staff) + 5):
         ws.row_dimensions[r].height = 18
@@ -94,5 +102,8 @@ def fill_schedule(ws, schedule):
             elif schedule[person][day] == "N":
                 c.fill = n_fill
                 c.font = Font(name="Arial", size=9, bold=True, color="1F4E79")
+            elif schedule[person][day] == "U":
+                c.fill = u_fill
+                c.font = Font(name="Arial", size=9, bold=True, color="843C0C")
             else:
-                c.font = Font(name="Arial", size=9, bold=True)
+                c.font = Font(name="Arial", size=9, bold=True, color="AAAAAA")

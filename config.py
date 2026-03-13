@@ -16,9 +16,14 @@ cell_font = Font(name="Arial", size=9)
 
 weekend_fill = PatternFill(start_color="F4B084", end_color="F4B084", fill_type="solid")
 header_fill = PatternFill(start_color="BDD7EE", end_color="BDD7EE", fill_type="solid")
+summary_fill = PatternFill(start_color="b8a6d5", end_color="b8a6d5", fill_type="solid")
 name_fill = PatternFill(start_color="D9E1F2", end_color="D9E1F2", fill_type="solid")
+total_fill = PatternFill(start_color="D9D9D9", end_color="D9D9D9", fill_type="solid")
+summary_d_fill = PatternFill(start_color="C6EFCE", end_color="C6EFCE", fill_type="solid")
+summary_n_fill = PatternFill(start_color="BDD7EE", end_color="BDD7EE", fill_type="solid")
 d_fill = PatternFill(start_color="C6EFCE", end_color="C6EFCE", fill_type="solid")
 n_fill = PatternFill(start_color="BDD7EE", end_color="BDD7EE", fill_type="solid")
+u_fill = PatternFill(start_color="F4B084", end_color="F4B084", fill_type="solid")
 
 staff = [
     "Kasia 1", "Kasia 2", "Aga", "Iwona", "Maria",
