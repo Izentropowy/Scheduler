@@ -17,29 +17,20 @@ def init_schedule():
 def get_week_number(day):
     return date(year, month, day).isocalendar()[1]
 
-def can_assign(person, day, shift, state, schedule):
+def _check_hours(person, day, state):
     week = get_week_number(day)
     hours_this_week = state[person]["hours_per_week"].get(week, 0)
-    weekday = calendar.weekday(year, month, day)  # raz na górze
+    return hours_this_week + 12 <= 48
 
-    if hours_this_week + 12 > 48:
-        return False
-    
-    if schedule[person][day] != "W":
-        return False
-    
-    if schedule[person][day] != "W":
-        return False
-    
+def _check_slot(day, shift, schedule, weekday):
     already_assigned = sum(1 for p in staff if schedule[p][day] == shift)
-    required = required_staff[weekday]
-    if already_assigned >= required[shift]:
-        return False
-    
+    return already_assigned < required_staff[weekday][shift]
+
+def _check_consecutive(person, day, shift, schedule):
     if shift == "D" and day > 1:
         if schedule[person][day - 1] == "N":
             return False
-        
+    
     if shift == "N":
         consecutive = 0
         for d in range(day - 1, max(0, day - 3), -1):
@@ -49,27 +40,45 @@ def can_assign(person, day, shift, state, schedule):
                 break
         if consecutive >= 2:
             return False
+    
+    return True
 
+def _check_constraints(person, day, shift, weekday):
     person_constraints = constraints.get(person, {})
     if shift in person_constraints.get("no_shifts", []):
         return False
     if weekday in person_constraints.get("no_weekdays", []):
         return False
+    return True
 
+def _check_requests(person, day, shift, weekday):
     person_requests = requests.get(person, {})
     if day in person_requests.get("days_off", []):
         return False
     if day in person_requests.get("vacation", []):
         return False
-
     no_shift_on_weekday = person_requests.get("no_shift_on_weekday", {})
     if shift in no_shift_on_weekday.get(weekday, []):
         return False
+    return True
 
+def _check_ward(day, shift):
     if day in closed_days:
         return False
     if shift == "N" and day in no_night_days:
         return False
+    return True
+
+def can_assign(person, day, shift, state, schedule):
+    weekday = calendar.weekday(year, month, day)
+    
+    if not _check_hours(person, day, state): return False
+    if schedule[person][day] != "W": return False
+    if not _check_slot(day, shift, schedule, weekday): return False
+    if not _check_consecutive(person, day, shift, schedule): return False
+    if not _check_constraints(person, day, shift, weekday): return False
+    if not _check_requests(person, day, shift, weekday): return False
+    if not _check_ward(day, shift): return False
     
     return True
 
