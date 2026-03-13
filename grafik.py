@@ -26,8 +26,9 @@ def style_cell(c, font=None, fill=None, alignment=None, border_style=border):
 
 def build_title(ws):
     c = ws.cell(row=TITLE_ROW, column=1, value=f"GRAFIK PRACY — {month_name}")
-    c.font = Font(name="Arial", size=12, bold=True)
-    c.alignment = left_center
+    c.font = title_font
+    c.fill = title_fill
+    c.alignment = center
     ws.row_dimensions[TITLE_ROW].height = 24
     ws.merge_cells(start_row=TITLE_ROW, start_column=1, end_row=TITLE_ROW, end_column=summary_col - 1)
 
@@ -42,6 +43,7 @@ def build_header(ws):
 
         c1 = ws.cell(row=HEADER_ROW, column=col + FIRST_DAY_COL - 1, value=col)
         c2 = ws.cell(row=DAYS_ROW, column=col + FIRST_DAY_COL - 1, value=weekday_names[weekday])
+        ws.merge_cells(start_row=HEADER_ROW, start_column=FIRST_DAY_COL - 1, end_row=DAYS_ROW, end_column=FIRST_DAY_COL - 1)
         for c in (c1, c2):
             style_cell(c, font=header_font, fill=fill, alignment=center)
 
