@@ -111,11 +111,11 @@ def build_schedule(schedule, state):
                 staff,
                 key=lambda p: (
                     0 if p in preferred else 1,
-                    state[p]["total_nights"] if shift == "N" else 0,
+                    state[p]["total_nights"] * 2 if shift == "N" else 0,
                     sum(state[p]["hours_per_week"].values()),
-                    random.random()  # losowy tiebreaker
+                    random.random()
                 )
-)
+            )
             
             assigned = 0
             for person in candidates:

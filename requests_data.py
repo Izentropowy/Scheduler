@@ -6,8 +6,9 @@ no_night_days = [3]
 
 # Prośby personalne
 requests = {
-    "Lucyna": {"preferred_shift": {15: "N", 17: "N", 21: "N", 22: "N"}},
-    "Ewa": {"preferred_shift": {1: "N", 15: "N", 21: "N", 29: "N"},
+    "Lucyna": {"preferred_shift": {15: "N", 17: "N", 21: "N", 22: "N", 8: "D", 13: "D"},
+               "days_off": [20, 23]},
+    "Ewa": {"preferred_shift": {1: "N", 15: "N", 21: "N", 29: "N", 10: "D", 13: "D"},
         "days_off": [3, 7, 14, 18, 19, 28],
         "no_shift_on_weekday": {3: ["D"]}},  # czwartek bez D
     "Iwona":  {"days_off": [13, 16, 28]},
